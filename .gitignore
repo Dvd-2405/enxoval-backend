@@ -1,0 +1,5 @@
+node_modules
+.env
+enxoval.db
+enxoval.db-shm
+enxoval.db-wal
