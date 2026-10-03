@@ -5,7 +5,8 @@ const { enviarEmail } = require("./email");
 
 const app = express();
 app.use(express.json());
-app.use(cors());
+const ORIGENS = [process.env.SITE_URL, "http://localhost:5173"].filter(Boolean);
+app.use(cors({ origin: ORIGENS }));
 const PORT = process.env.PORT || 3000;
 
 const DIAS_EXPIRACAO = 30;
