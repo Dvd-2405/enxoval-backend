@@ -1,4 +1,4 @@
-const db = require("./database");
+const { pool, iniciar } = require("./database");
 
 const itens = [
   // ===== COZINHA =====
@@ -61,13 +61,21 @@ const itens = [
   { comodo: "banheiro", nome: "Jogo de Toalhas 4 Peças Banhão Gigante + Rosto 100% Algodão Marcotex Capri", preco: 113.05, link: "https://m.magazineluiza.com.br/jogo-de-toalhas-4-pecas-banhao-gigante-rosto-100-algodao-marcotex-capri-emcompre/p/ga7j1gc1ca/cm/joto/", imagem: "https://m.magazineluiza.com.br/a-static/420x420/jogo-de-toalhas-4-pecas-banhao-gigante-rosto-100-algodao-marcotex-capri-emcompre/emcompre/366538/0bc4b2f863f2ddc39e2eb6d9d9756a91.jpeg" },
 ];
 
-const insert = db.prepare(`
-  INSERT INTO itens (comodo, nome, preco, status, link, imagem)
-  VALUES (@comodo, @nome, @preco, 'disponivel', @link, @imagem)
-`);
-
-db.prepare("DELETE FROM itens").run();
-for (const item of itens) {
-  insert.run(item);
+async function main() {
+  await iniciar();
+  await pool.query("DELETE FROM itens");
+  for (const item of itens) {
+    await pool.query(
+      `INSERT INTO itens (comodo, nome, preco, status, link, imagem)
+       VALUES ($1, $2, $3, 'disponivel', $4, $5)`,
+      [item.comodo, item.nome, item.preco, item.link, item.imagem],
+    );
+  }
+  console.log(`${itens.length} itens inseridos com sucesso!`);
+  await pool.end();
 }
-console.log(`${itens.length} itens inseridos com sucesso!`);
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

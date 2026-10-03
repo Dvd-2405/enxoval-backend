@@ -1,32 +1,25 @@
-const Database = require('better-sqlite3');
+require("dotenv").config();
+const { Pool } = require("pg");
 
-const db = new Database('enxoval.db');
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS itens (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    comodo TEXT NOT NULL,
-    nome TEXT NOT NULL,
-    preco REAL NOT NULL,
-    status TEXT NOT NULL DEFAULT 'disponivel',
-    link TEXT,
-    imagem TEXT
-  )
-`);
+async function iniciar() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS itens (
+      id SERIAL PRIMARY KEY,
+      comodo TEXT NOT NULL,
+      nome TEXT NOT NULL,
+      preco DOUBLE PRECISION NOT NULL,
+      status TEXT NOT NULL DEFAULT 'disponivel',
+      link TEXT,
+      imagem TEXT,
+      reservado_por TEXT,
+      parentesco TEXT,
+      contato_email TEXT,
+      data_reserva TEXT,
+      aviso_enviado INTEGER NOT NULL DEFAULT 0
+    )
+  `);
+}
 
-const colunasReserva = [
-  { nome: "reservado_por", tipo: "TEXT" },
-  { nome: "parentesco", tipo: "TEXT" },
-  { nome: "contato_email", tipo: "TEXT" },
-  { nome: "data_reserva", tipo: "TEXT" },
-];
-
-colunasReserva.forEach(({ nome, tipo }) => {
-  try {
-    db.exec(`ALTER TABLE itens ADD COLUMN ${nome} ${tipo}`);
-  } catch (e) {
-  
-  }
-});
-
-module.exports = db;
+module.exports = { pool, iniciar };
