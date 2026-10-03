@@ -2,8 +2,10 @@ const express = require("express");
 const cors = require("cors");
 const { pool, iniciar } = require("./database");
 const { enviarEmail } = require("./email");
+const rateLimit = require("express-rate-limit");
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json());
 const ORIGENS = [process.env.SITE_URL, "http://localhost:5173"].filter(Boolean);
 app.use(cors({ origin: ORIGENS }));
@@ -214,6 +216,15 @@ function exigirAdmin(req, res, next) {
     return res.status(401).json({ erro: "Não autorizado" });
   next();
 }
+app.use(
+  "/admin",
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    message: { erro: "Muitas tentativas. Tente de novo em 15 minutos." },
+  }),
+);
 
 app.get(
   "/admin/itens",
